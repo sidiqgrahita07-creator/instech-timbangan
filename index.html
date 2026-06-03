@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1B2B4B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Instech">
+<title>Instech — Input Data</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <img src="logo-instech.png" alt="Instech" class="header-logo">
+    <div class="h-titles">
+      <h1>Instech Input</h1>
+      <span class="h-sub">Site Garudafood</span>
+    </div>
+    <span class="h-right" id="h-date">—</span>
+  </header>
+
+  <main class="content">
+    <!-- HOME -->
+    <div class="view active" id="view-home"></div>
+    <!-- FORM (dirender dinamis) -->
+    <div class="view" id="view-form"></div>
+    <!-- RIWAYAT -->
+    <div class="view" id="view-hist"></div>
+  </main>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bot-nav" id="bot-nav">
+  <button class="bn-item active" data-nav="home">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span>Input</span>
+  </button>
+  <button class="bn-item" data-nav="hist">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><polyline points="12 7 12 12 15 15"/></svg>
+    <span>Riwayat</span>
+  </button>
+</nav>
+
+<!-- CAMERA / OCR OVERLAY -->
+<div class="cam-ov" id="cam-ov">
+  <div class="cam-head">
+    <span class="ch-title" id="cam-title">Scan Timbangan</span>
+    <button class="cam-x" id="cam-close">×</button>
+  </div>
+  <div class="cam-canvas-wrap">
+    <canvas id="preview"></canvas>
+    <div class="cam-hint" id="cam-hint">Drag untuk pilih area angka</div>
+    <div class="spinner-wrap" id="cam-spin"><div class="spinner"></div></div>
+  </div>
+  <div class="cam-status" id="cam-status">Ambil foto atau pilih dari galeri</div>
+  <div class="cam-actions" id="cam-pick">
+    <label class="btn btn-ghost">📷 Kamera
+      <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
+    </label>
+    <label class="btn btn-ghost">🖼️ Galeri
+      <input type="file" id="gallery-input" accept="image/*" hidden>
+    </label>
+  </div>
+  <div class="cam-actions" id="cam-scan" style="display:none;">
+    <button class="btn btn-outline" id="btn-retake" style="color:#fff;border-color:rgba(255,255,255,.3);">Ulang</button>
+    <button class="btn btn-primary" id="btn-ocr">Scan OCR</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-ic" id="toast-ic">✓</span><span id="toast-msg"></span></div>
+
+<script src="app.js"></script>
+</body>
+</html>
