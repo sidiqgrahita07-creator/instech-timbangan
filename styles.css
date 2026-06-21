@@ -21,7 +21,7 @@ html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--cream);c
 body{display:flex;flex-direction:column;min-height:100vh;}
 
 /* ══ APP SHELL ══ */
-.app{display:flex;flex-direction:column;min-height:100vh;padding-bottom:var(--bot-nav);}
+.app{display:flex;flex-direction:column;min-height:100vh;padding-bottom:calc(var(--bot-nav) + env(safe-area-inset-bottom));}
 
 /* ══ HEADER ══ */
 header{height:var(--header-h);background:var(--navy);display:flex;align-items:center;gap:9px;
@@ -140,7 +140,11 @@ textarea{resize:vertical;min-height:62px;}
 .btn-primary{background:var(--navy);color:#fff;}.btn-primary:active{background:var(--navy2);}
 .btn-outline{background:transparent;border:1px solid var(--cream3);color:var(--text2);}
 .btn-ghost{background:var(--cream2);color:var(--text2);}
-.form-actions{display:flex;gap:9px;margin-top:4px;}
+.form-actions{display:flex;gap:9px;margin-top:14px;position:sticky;
+  bottom:calc(var(--bot-nav) + env(safe-area-inset-bottom) + 8px);z-index:6;
+  background:var(--cream);padding:10px 0 4px;}
+.form-actions::before{content:'';position:absolute;left:-14px;right:-14px;top:0;bottom:-6px;
+  background:var(--cream);box-shadow:0 -6px 12px -4px rgba(27,43,75,.12);z-index:-1;}
 .form-actions .btn{flex:1;}
 .btn-back{display:inline-flex;align-items:center;gap:5px;background:none;border:none;color:var(--steel);
   font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;padding:4px 0;margin-bottom:8px;}
