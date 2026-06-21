@@ -1,4 +1,4 @@
-const CACHE = 'instech-v8';
+const CACHE = 'instech-v9';
 const FILES = [
   './',
   './index.html',

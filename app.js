@@ -422,6 +422,8 @@ function openCam(fieldKey, mode){
   scanTarget = fieldKey;
   scanMode = mode || 'ocr';
   fullImg=null; cropRect=null;
+  // reset input file → foto yg SAMA bisa dipilih ulang (event change tetap nyala)
+  $('camera-input').value=''; $('gallery-input').value='';
   $('cam-pick').style.display='flex';
   $('cam-scan').style.display='none';
   $('cam-hint').style.display = scanMode==='ocr' ? 'block' : 'none';
