@@ -359,9 +359,18 @@ function saveForm(key){
     body: JSON.stringify(payload)
   }).then(()=>{
     saveHist(key, data, !!foto);
-    toast(`${t.title} terkirim${foto?' + foto':''} ✓`);
-    renderHome(); showView('home');
-    document.querySelectorAll('.bn-item').forEach(x=>x.classList.toggle('active', x.dataset.nav==='home'));
+    // Rapid entry: tabel pakai timbangan → reset form + LANGSUNG buka kamera lagi
+    // (operator nggak perlu banyak pencet: scan → Simpan → scan → Simpan ...)
+    const wf = t.fields.find(f=>f.type==='weight');
+    if(wf){
+      toast(`${t.title} tersimpan ✓ — siap scan lagi`);
+      openForm(key);                              // form baru (tgl/jam auto ke-reset)
+      setTimeout(()=>openCam(wf.k,'ocr'), 280);   // auto buka kamera utk scan berikutnya
+    } else {
+      toast(`${t.title} terkirim${foto?' + foto':''} ✓`);
+      renderHome(); showView('home');
+      document.querySelectorAll('.bn-item').forEach(x=>x.classList.toggle('active', x.dataset.nav==='home'));
+    }
   }).catch(()=>{
     btn.disabled = false; btn.textContent = 'Simpan';
     toast('Gagal mengirim — cek koneksi', true);
