@@ -72,6 +72,8 @@ header .h-right{margin-left:auto;font-size:10px;color:rgba(255,255,255,.55);back
 .input-card.c-obs   {border-left-color:#378ADD;}.input-card.c-obs    .ic-icon{background:#E6F1FB;color:#378ADD;}
 .input-card.c-batch {border-left-color:#7A5AA8;}.input-card.c-batch  .ic-icon{background:#EFE8F7;color:#7A5AA8;}
 .input-card.c-rak   {border-left-color:#4A6080;}.input-card.c-rak    .ic-icon{background:#E4E9F0;color:#4A6080;}
+.input-card.c-jmasuk {border-left-color:#C79A3B;}.input-card.c-jmasuk .ic-icon{background:#F5ECD3;color:#9A7420;}
+.input-card.c-jkeluar{border-left-color:#B4632A;}.input-card.c-jkeluar .ic-icon{background:#F7E5D8;color:#B4632A;}
 
 /* ══ FORM ══ */
 .form-card{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r-lg);

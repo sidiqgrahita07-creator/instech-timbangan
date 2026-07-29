@@ -10,6 +10,10 @@
 // ─── KONFIG ──────────────────────────────────────────────────────────────────
 // URL Apps Script lama (OCR masih jalan). Endpoint write per-tabel menyusul.
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3PjjWA0Ieqkrv5Qh2wODFEOODJRDuFDZgJq7552FEAw9CIGY2pklRuPWHavmj67g0JQ/exec";
+// Endpoint utk tabel yg disimpan di spreadsheet terpisah (jelantah) — router
+// terbaru ada di deployment ini (produksi @13 tdk kenal tabel jelantah). OCR
+// tetap ke APPS_SCRIPT_URL di atas.
+const JELANTAH_URL    = "https://script.google.com/macros/s/AKfycbwibCH4WGMq8QqkIlsdQ6xFJuZGmL_M2aL6G0WjA0jPdXAJYRfWXt88-X9sd9v3A9z6RA/exec";
 const JPEG_QUALITY    = 0.7;
 
 // ─── MASTER DATA (DUMMY) ─────────────────────────────────────────────────────
@@ -156,11 +160,43 @@ const TABLES = {
       {k:'keterangan', l:'Catatan', type:'textarea'},
     ]
   },
+  jelantah_masuk: {
+    title:'Jelantah Masuk', sub:'Beli dari Garuda', color:'c-jmasuk', cat:'Jelantah', foto:true,
+    endpoint:JELANTAH_URL,
+    icon:'<path d="M8 2h8M9 2v3.5a2 2 0 0 1-.4 1.2L6 11a5 5 0 0 0-1 3v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a5 5 0 0 0-1-3l-2.6-4.3A2 2 0 0 1 15 5.5V2"/><path d="M6 15h12"/>',
+    fields:[
+      {k:'tanggal', l:'Tanggal', type:'date', req:true, def:'today'},
+      {k:'jam', l:'Jam', type:'time', req:true, def:'now'},
+      {k:'sumber', l:'Sumber', type:'text', def:'Garuda Food'},
+      {k:'no_po', l:'No. PO', type:'text', hint:'jika ada'},
+      {k:'jumlah_kg', l:'Jumlah', type:'weight', unit:'kg', req:true, recompute:true},
+      {k:'harga_per_kg', l:'Harga / kg', type:'number', req:true, recompute:true},
+      {k:'total', l:'Total (Rp)', type:'number', readonly:true, computed:'jml-harga'},
+      {k:'foto', l:'Foto bukti', type:'photo', hint:'nota/timbangan'},
+      {k:'catatan', l:'Catatan', type:'textarea'},
+    ]
+  },
+  jelantah_keluar: {
+    title:'Jelantah Keluar', sub:'Jual / kirim keluar', color:'c-jkeluar', cat:'Jelantah', foto:true,
+    endpoint:JELANTAH_URL,
+    icon:'<path d="M8 2h8M9 2v3.5a2 2 0 0 1-.4 1.2L6 11a5 5 0 0 0-1 3v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a5 5 0 0 0-1-3l-2.6-4.3A2 2 0 0 1 15 5.5V2"/><path d="M14 15l3 3-3 3M17 18H9"/>',
+    fields:[
+      {k:'tanggal', l:'Tanggal', type:'date', req:true, def:'today'},
+      {k:'jam', l:'Jam', type:'time', req:true, def:'now'},
+      {k:'tujuan', l:'Tujuan / pembeli', type:'text', req:true},
+      {k:'jumlah_kg', l:'Jumlah', type:'weight', unit:'kg', req:true, recompute:true},
+      {k:'harga_per_kg', l:'Harga / kg', type:'number', recompute:true},
+      {k:'total', l:'Total (Rp)', type:'number', readonly:true, computed:'jml-harga'},
+      {k:'foto', l:'Foto bukti', type:'photo', hint:'nota/timbangan'},
+      {k:'catatan', l:'Catatan', type:'textarea'},
+    ]
+  },
 };
 
 // Urutan tampil di home, dikelompokkan per kategori
 const HOME_GROUPS = [
   {cat:'Operasional harian', keys:['limbah','panen','nutrien','pupuk','pangkas']},
+  {cat:'Jelantah',           keys:['jelantah_masuk','jelantah_keluar']},
   {cat:'Pemantauan',         keys:['observasi']},
   {cat:'Master & siklus',    keys:['batch','rak']},
 ];
@@ -288,6 +324,10 @@ function openForm(key){
     $('view-form').querySelector(`[data-scan="${f.k}"]`).addEventListener('click', ()=>openCam(f.k,'ocr'));
     if(f.recompute) $('f-'+f.k).addEventListener('input', recompute);
   });
+  // field non-weight yg ikut hitung ulang (mis. harga → total)
+  t.fields.filter(f=>f.recompute && f.type!=='weight').forEach(f=>{
+    $('f-'+f.k).addEventListener('input', recompute);
+  });
   // photo buttons (foto saja)
   t.fields.filter(f=>f.type==='photo').forEach(f=>{
     $('view-form').querySelector(`[data-photo="${f.k}"]`).addEventListener('click', ()=>openCam(f.k,'photo'));
@@ -314,13 +354,24 @@ function syncSatuan(jenis){
 }
 
 function recompute(){
+  // panen: bobot bersih = kotor − tara
   const cmp = $('cmp-bobot_bersih_kg');
-  if(!cmp) return;
-  const kotor = parseFloat($('f-bobot_kotor_kg')?.value)||0;
-  const tara  = parseFloat($('f-tara_wadah_kg')?.value)||0;
-  const bersih = Math.max(0, +(kotor - tara).toFixed(2));
-  $('f-bobot_bersih_kg').value = bersih;
-  cmp.textContent = `= ${kotor} − ${tara} = ${bersih} kg bersih`;
+  if(cmp){
+    const kotor = parseFloat($('f-bobot_kotor_kg')?.value)||0;
+    const tara  = parseFloat($('f-tara_wadah_kg')?.value)||0;
+    const bersih = Math.max(0, +(kotor - tara).toFixed(2));
+    $('f-bobot_bersih_kg').value = bersih;
+    cmp.textContent = `= ${kotor} − ${tara} = ${bersih} kg bersih`;
+  }
+  // jelantah: total = jumlah × harga
+  const ct = $('cmp-total');
+  if(ct){
+    const j = parseFloat($('f-jumlah_kg')?.value)||0;
+    const h = parseFloat($('f-harga_per_kg')?.value)||0;
+    const tot = Math.round(j*h);
+    if($('f-total')) $('f-total').value = tot;
+    ct.textContent = `= ${j} × Rp ${h.toLocaleString('id-ID')} = Rp ${tot.toLocaleString('id-ID')}`;
+  }
 }
 
 function getVal(f){
@@ -353,7 +404,7 @@ function saveForm(key){
   // Response opaque (fire-and-forget) → konfirmasi optimistis, verifikasi di Sheets.
   const btn = $('form-save');
   btn.disabled = true; btn.textContent = 'Menyimpan...';
-  fetch(APPS_SCRIPT_URL, {
+  fetch(t.endpoint || APPS_SCRIPT_URL, {
     method:'POST', mode:'no-cors',
     headers:{'content-type':'text/plain;charset=utf-8'},
     body: JSON.stringify(payload)
@@ -391,17 +442,18 @@ function renderHist(){
     html += `<div class="empty">Belum ada data.<br>Mulai dari tab Input.</div>`;
   } else {
     const colorMap = {limbah:'#8B6F47',panen:'#D85A30',nutrien:'#1D9E75',pupuk:'#639922',
-      pangkas:'#BA7517',observasi:'#378ADD',batch:'#7A5AA8',rak:'#4A6080'};
+      pangkas:'#BA7517',observasi:'#378ADD',batch:'#7A5AA8',rak:'#4A6080',
+      jelantah_masuk:'#C79A3B',jelantah_keluar:'#B4632A'};
     arr.forEach(it=>{
       const t = TABLES[it.key]; if(!t) return;
-      const w = it.data.bobot_kg||it.data.bobot_kotor_kg||it.data.jumlah||it.data.hasil_pangkas_kg||it.data.bobot_bibit_kg;
+      const w = it.data.bobot_kg||it.data.bobot_kotor_kg||it.data.jumlah||it.data.jumlah_kg||it.data.hasil_pangkas_kg||it.data.bobot_bibit_kg;
       const unit = it.data.satuan || 'kg';
       const d = new Date(it.ts);
       const when = `${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}.${pad(d.getMinutes())}`;
       html += `<div class="hist-item">
         <span class="hist-dot" style="background:${colorMap[it.key]}"></span>
         <div class="hist-body"><div class="hist-t">${t.title}${it.foto?' <span class="hist-foto">📷</span>':''}</div>
-          <div class="hist-meta">${esc(it.data.rak_id||it.data.jenis_limbah||it.data.jenis||it.data.nama_batch||it.data.tipe||'—')} · ${when}</div></div>
+          <div class="hist-meta">${esc(it.data.rak_id||it.data.jenis_limbah||it.data.jenis||it.data.nama_batch||it.data.sumber||it.data.tujuan||it.data.tipe||'—')} · ${when}</div></div>
         ${w?`<div class="hist-val">${esc(w)} ${unit}</div>`:''}
       </div>`;
     });
